@@ -496,7 +496,7 @@
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const DEFAULT_CENTER = [-2.5, 117.5];
+    const DEFAULT_CENTER = [-2.5, 118.0];
     const DEFAULT_ZOOM = 5;
     const INDONESIA_BOUNDS = L.latLngBounds([-11.5, 94.0], [6.5, 141.5]);
 
@@ -507,20 +507,21 @@
     const LOCATIONS = [
       // [Sudah Supply - Kontrak Aktif - Total 178.800 MT (5 Kontrak, 4 Titik)]
       {
-        id: 'teluk-sirih',
-        name: 'PLTU Teluk Sirih',
-        mapsQuery: 'PLTU Teluk Sirih Padang',
-        bahanBaku: 'Cangkang Sawit',
+        id: 'rembang',
+        name: 'PLTU Rembang',
+        mapsQuery: 'PLTU Rembang Jawa Tengah',
+        bahanBaku: 'Sawdust',
         tonase: 36000,
         tonaseUnit: 'MT',
         masaBerlaku: 'Kontrak Aktif',
         status: 'Sudah Supply',
-        lat: -1.044,
-        lng: 100.391
+        lat: -6.643,
+        lng: 111.474
       },
       {
         id: 'suralaya',
         name: 'PLTU Suralaya',
+        mapsUrl: 'https://maps.app.goo.gl/9jLvKkk9SCeLcNcv6',
         mapsQuery: 'PLTU Suralaya Cilegon Banten',
         bahanBaku: 'Sawdust',
         tonase: 36000,
@@ -533,6 +534,7 @@
       {
         id: 'indramayu',
         name: 'PLTU Indramayu',
+        mapsUrl: 'https://maps.app.goo.gl/X9162sCjTSQRz9bL9',
         mapsQuery: 'PLTU Indramayu Jawa Barat',
         bahanBaku: 'Sawdust & Sekam Padi',
         tonase: 70800,
@@ -571,6 +573,19 @@
       },
 
       // [Belum Supply - Bahan Baku Tersedia - Total 11.025 MT/bulan (10 Titik Pasok, 9 Pin)]
+      {
+        id: 'teluk-sirih',
+        name: 'PLTU Teluk Sirih',
+        mapsQuery: 'PLTU Teluk Sirih Padang',
+        bahanBaku: 'Cangkang Sawit',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Padang',
+        gar: '3.950 kcal',
+        status: 'Belum Supply',
+        lat: -1.044,
+        lng: 100.391
+      },
       {
         id: 'tenayan',
         name: 'PLTU Tenayan',
@@ -613,6 +628,7 @@
       {
         id: 'lontar',
         name: 'PLTU Lontar',
+        mapsUrl: 'https://maps.app.goo.gl/ikbz2RPMDSue2TCfA',
         mapsQuery: 'PLTU Lontar Tangerang Banten',
         bahanBaku: 'Sawdust',
         tonase: 1000,
@@ -622,19 +638,6 @@
         status: 'Belum Supply',
         lat: -6.059,
         lng: 106.458
-      },
-      {
-        id: 'rembang',
-        name: 'PLTU Rembang',
-        mapsQuery: 'PLTU Rembang Jawa Tengah',
-        bahanBaku: 'Sawdust',
-        tonase: 1000,
-        tonaseUnit: 'MT/bulan',
-        sumber: 'Rembang',
-        gar: '3.009 kcal',
-        status: 'Belum Supply',
-        lat: -6.643,
-        lng: 111.474
       },
       {
         id: 'tj-awar-awar',
@@ -678,6 +681,7 @@
       {
         id: 'barru',
         name: 'PLTU Barru',
+        mapsUrl: 'https://maps.app.goo.gl/D4VLbUk5eYfw6eeE8',
         mapsQuery: 'PLTU Barru Lampoko Sulawesi Selatan',
         bahanBaku: 'Cangkang Sawit & Sawdust',
         tonase: 2000,
@@ -716,7 +720,7 @@
     const BIOMASS_MEDIA = {
       'Cangkang Sawit': {
         desc: 'Cangkang sawit (Palm Kernel Shell / PKS) berbentuk pecahan tempurung keras berwarna cokelat tua dengan nilai kalor tinggi (±3.950 kcal).',
-        src: './cangkang sawit.jpg'
+        src: './cangkang%20sawit.jpg'
       },
       'Wood Pellet': {
         desc: 'Wood pellet berbentuk silinder padat berwarna cokelat krem muda hasil pemadatan serbuk kayu berkualitas tinggi.',
@@ -770,7 +774,7 @@
     const state = {
       statusFilter: 'all',
       commodityFilter: 'all',
-      selectedId: 'teluk-sirih',
+      selectedId: 'rembang',
       popoverOpen: true,
       activeLayer: 'roadmap'
     };
@@ -946,7 +950,7 @@
             </div>
 
             <a
-              href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.mapsQuery || loc.name)}"
+              href="${loc.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.mapsQuery || loc.name)}`}"
               target="_blank"
               rel="noopener noreferrer"
               class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-seu-dark hover:bg-seu-teal text-white text-xs font-bold shadow-sm transition-colors"
@@ -1041,7 +1045,7 @@
           ${bottomMetrics}
 
           <a
-            href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.mapsQuery || loc.name)}"
+            href="${loc.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.mapsQuery || loc.name)}`}"
             target="_blank"
             rel="noopener noreferrer"
             class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-seu-dark hover:bg-seu-teal text-white text-xs font-bold shadow-sm transition-colors"
@@ -1267,7 +1271,7 @@
     });
 
     document.getElementById('btn-reset-view').addEventListener('click', () => {
-      map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 0.7 });
+      map.fitBounds(INDONESIA_BOUNDS, { padding: [16, 16], animate: true, duration: 0.7 });
     });
 
     const btnScrollGallery = document.getElementById('btn-scroll-gallery');
