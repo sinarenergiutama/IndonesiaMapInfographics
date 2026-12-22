@@ -260,7 +260,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span>
                   Semua Status
                 </span>
-                <span class="text-[10px] opacity-80">14</span>
+                <span class="text-[10px] opacity-80">13</span>
               </button>
               <button
                 type="button"
@@ -282,7 +282,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-seu-coral"></span>
                   Belum Supply (Tersedia)
                 </span>
-                <span class="text-[10px] text-slate-500">8</span>
+                <span class="text-[10px] text-slate-500">9</span>
               </button>
             </div>
           </div>
@@ -429,10 +429,10 @@
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-seu-dark">
-              Daftar Lokasi &amp; PLTU (14 Titik • 15 Kontrak/Pasok)
+              Daftar Lokasi &amp; PLTU (13 Titik • 15 Kontrak/Pasok)
             </h2>
             <span id="filtered-tonase-summary" class="text-[11px] font-bold text-seu-teal bg-seu-mint px-2.5 py-0.5 rounded-full border border-emerald-200/70">
-              Menampilkan 14 lokasi
+              Menampilkan 13 lokasi
             </span>
           </div>
           <div id="location-strip" class="flex gap-2.5 overflow-x-auto pb-1.5 nice-scroll">
@@ -500,114 +500,153 @@
     const DEFAULT_ZOOM = 5;
 
     /**
-     * Merged Dataset: 12 Map Pins representing 13 Spreadsheet Rows
-     * Indramayu combines both active contracts (Sawdust & Sekam Padi) under 1 pin.
+     * Complete Dataset: 13 Map Pins representing 15 Contracts/Supply points
+     * Coordinates verified to each PLTU / Port location.
      */
     const LOCATIONS = [
       // [Sudah Supply - Kontrak Aktif - Total 178.800 MT (5 Kontrak, 4 Titik)]
-      {
-        id: 'indramayu',
-        name: 'PLTU Indramayu',
-        mapsQuery: 'PLTU Indramayu',
-        bahanBaku: 'Sawdust & Sekam Padi',
-        tonase: 45600,
-        tonaseUnit: 'MT',
-        status: 'Sudah Supply',
-        lat: -6.271,
-        lng: 108.000,
-        contracts: [
-          {
-            label: 'Indramayu Zona Ring 1',
-            bahanBaku: 'Sawdust',
-            tonase: 36000,
-            tonaseUnit: 'MT',
-            masaBerlaku: 'Berakhir 8 Agustus 2027'
-          },
-          {
-            label: 'Indramayu',
-            bahanBaku: 'Sekam Padi',
-            tonase: 9600,
-            tonaseUnit: 'MT',
-            masaBerlaku: 'Berakhir 13 Maret 2028'
-          }
-        ]
-      },
-      {
-        id: 'rembang',
-        name: 'PLTU Rembang',
-        mapsQuery: 'PLTU Rembang',
-        bahanBaku: 'Sawdust',
-        tonase: 42000,
-        tonaseUnit: 'MT',
-        masaBerlaku: 'RO s.d. 5 April 2027',
-        status: 'Sudah Supply',
-        lat: -6.663,
-        lng: 111.580
-      },
-      {
-        id: 'adipala-ring-2',
-        name: 'PLTU Adipala (Zona Ring 2)',
-        mapsQuery: 'PLTU Adipala Cilacap',
-        bahanBaku: 'Sawdust',
-        tonase: 48000,
-        tonaseUnit: 'MT',
-        masaBerlaku: 'Berakhir 5 Februari 2028',
-        status: 'Sudah Supply',
-        lat: -7.684,
-        lng: 109.146
-      },
-      {
-        id: 'suralaya',
-        name: 'PLTU Suralaya',
-        mapsQuery: 'PLTU Suralaya Cilegon',
-        bahanBaku: 'Sawdust',
-        tonase: 43200,
-        tonaseUnit: 'MT',
-        masaBerlaku: 'Amandemen s.d. 30 Juni 2027',
-        status: 'Sudah Supply',
-        lat: -5.890,
-        lng: 106.028
-      },
-
-      // [Belum Supply - Bahan Baku Tersedia - Total 9.525 MT/bulan]
       {
         id: 'teluk-sirih',
         name: 'PLTU Teluk Sirih',
         mapsQuery: 'PLTU Teluk Sirih Padang',
         bahanBaku: 'Cangkang Sawit',
-        tonase: 3000,
-        tonaseUnit: 'MT/bulan',
-        sumber: 'Bengkulu',
-        gar: '3.950 kcal',
-        status: 'Belum Supply',
-        lat: -1.119,
-        lng: 100.405
+        tonase: 36000,
+        tonaseUnit: 'MT',
+        masaBerlaku: 'Kontrak Aktif',
+        status: 'Sudah Supply',
+        lat: -1.044,
+        lng: 100.391
       },
+      {
+        id: 'suralaya',
+        name: 'PLTU Suralaya',
+        mapsQuery: 'PLTU Suralaya Cilegon Banten',
+        bahanBaku: 'Sawdust',
+        tonase: 36000,
+        tonaseUnit: 'MT',
+        masaBerlaku: 'Kontrak Aktif',
+        status: 'Sudah Supply',
+        lat: -5.892,
+        lng: 106.030
+      },
+      {
+        id: 'indramayu',
+        name: 'PLTU Indramayu',
+        mapsQuery: 'PLTU Indramayu Jawa Barat',
+        bahanBaku: 'Sawdust & Sekam Padi',
+        tonase: 70800,
+        tonaseUnit: 'MT',
+        status: 'Sudah Supply',
+        lat: -6.271,
+        lng: 107.971,
+        contracts: [
+          {
+            label: 'Kontrak 1',
+            bahanBaku: 'Sawdust',
+            tonase: 36000,
+            tonaseUnit: 'MT',
+            masaBerlaku: 'Kontrak Aktif'
+          },
+          {
+            label: 'Kontrak 2',
+            bahanBaku: 'Sekam Padi',
+            tonase: 34800,
+            tonaseUnit: 'MT',
+            masaBerlaku: 'Kontrak Aktif'
+          }
+        ]
+      },
+      {
+        id: 'adipala',
+        name: 'PLTU Adipala',
+        mapsQuery: 'PLTU Adipala Cilacap Jawa Tengah',
+        bahanBaku: 'Sawdust',
+        tonase: 36000,
+        tonaseUnit: 'MT',
+        masaBerlaku: 'Kontrak Aktif',
+        status: 'Sudah Supply',
+        lat: -7.684,
+        lng: 109.146
+      },
+
+      // [Belum Supply - Bahan Baku Tersedia - Total 11.025 MT/bulan (10 Titik Pasok, 9 Pin)]
       {
         id: 'tenayan',
         name: 'PLTU Tenayan',
-        mapsQuery: 'PLTU Tenayan Pekanbaru',
+        mapsQuery: 'PLTU Tenayan Pekanbaru Riau',
         bahanBaku: 'Woodchip',
-        tonase: 450,
+        tonase: 1000,
         tonaseUnit: 'MT/bulan',
         sumber: 'Riau',
-        gar: '3.009 kcal',
+        gar: '3.200 kcal',
         status: 'Belum Supply',
-        lat: 0.562,
-        lng: 101.522
+        lat: 0.569,
+        lng: 101.519
       },
       {
         id: 'tembilahan',
         name: 'PLTU Tembilahan',
-        mapsQuery: 'PLTU Tembilahan Riau',
+        mapsQuery: 'PLTU Tembilahan Indragiri Hilir Riau',
         bahanBaku: 'Woodchip',
-        tonase: 75,
+        tonase: 1000,
         tonaseUnit: 'MT/bulan',
-        sumber: 'Riau',
+        sumber: 'Tembilahan',
+        gar: '3.200 kcal',
+        status: 'Belum Supply',
+        lat: -0.312,
+        lng: 103.164
+      },
+      {
+        id: 'pelabuhan-pulau-baai',
+        name: 'Pelabuhan Pulau Baai (Bengkulu)',
+        mapsQuery: 'Pelabuhan Pulau Baai Teluk Sepang Bengkulu',
+        bahanBaku: 'Arang Cangkang Sawit',
+        tonase: 500,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Teluk Sepang, Bengkulu',
+        gar: '6.000 kcal',
+        status: 'Belum Supply',
+        lat: -3.902,
+        lng: 102.301
+      },
+      {
+        id: 'lontar',
+        name: 'PLTU Lontar',
+        mapsQuery: 'PLTU Lontar Tangerang Banten',
+        bahanBaku: 'Sawdust',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Lontar',
         gar: '3.009 kcal',
         status: 'Belum Supply',
-        lat: -0.320,
-        lng: 103.160
+        lat: -6.059,
+        lng: 106.458
+      },
+      {
+        id: 'rembang',
+        name: 'PLTU Rembang',
+        mapsQuery: 'PLTU Rembang Jawa Tengah',
+        bahanBaku: 'Sawdust',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Rembang',
+        gar: '3.009 kcal',
+        status: 'Belum Supply',
+        lat: -6.643,
+        lng: 111.474
+      },
+      {
+        id: 'tj-awar-awar',
+        name: 'PLTU Tj. Awar-Awar',
+        mapsQuery: 'PLTU Tanjung Awar-Awar Tuban Jawa Timur',
+        bahanBaku: 'Arang & Cacahan Bonggol Jagung',
+        tonase: 2000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Blora',
+        gar: '3.950 kcal',
+        status: 'Belum Supply',
+        lat: -6.774,
+        lng: 111.985
       },
       {
         id: 'sanggau',
@@ -616,11 +655,11 @@
         bahanBaku: 'Cangkang Sawit',
         tonase: 1000,
         tonaseUnit: 'MT/bulan',
-        sumber: 'Tintin Boyok',
+        sumber: 'Sanggau',
         gar: '3.950 kcal',
         status: 'Belum Supply',
         lat: 0.123,
-        lng: 110.588
+        lng: 110.592
       },
       {
         id: 'sintang',
@@ -629,11 +668,11 @@
         bahanBaku: 'Cangkang Sawit',
         tonase: 1000,
         tonaseUnit: 'MT/bulan',
-        sumber: 'Tintin Boyok',
+        sumber: 'Sintang',
         gar: '3.950 kcal',
         status: 'Belum Supply',
-        lat: 0.075,
-        lng: 111.495
+        lat: 0.068,
+        lng: 111.491
       },
       {
         id: 'barru',
@@ -659,42 +698,8 @@
             tonase: 1000,
             tonaseUnit: 'MT/bulan',
             gar: '3.009 kcal'
-      },
-      {
-        id: 'tj-awar-awar',
-        name: 'Tj. Awar-Awar',
-        bahanBaku: 'Arang & Cacahan Bonggol Jagung',
-        tonase: 2000,
-        tonaseUnit: 'MT/bulan',
-        sumber: 'Blora',
-        gar: '3.950 kcal',
-        status: 'Belum Supply',
-        lat: -6.774,
-        lng: 111.985
-      },
-      {
-        id: 'lontar',
-        name: 'PLTU Lontar',
-        bahanBaku: 'Sawdust',
-        tonase: 1000,
-        tonaseUnit: 'MT/bulan',
-        sumber: 'Lontar',
-        gar: '3.009 kcal',
-        status: 'Belum Supply',
-        lat: -6.059,
-        lng: 106.458
-      },
-      {
-        id: 'pelabuhan-pulau-baai',
-        name: 'Pelabuhan Pulau Baai (Bengkulu)',
-        bahanBaku: 'Arang Cangkang Sawit',
-        tonase: 500,
-        tonaseUnit: 'MT/bulan',
-        sumber: 'Teluk Sepang, Bengkulu',
-        gar: '6.000 kcal',
-        status: 'Belum Supply',
-        lat: -3.902,
-        lng: 102.301
+          }
+        ]
       }
     ];
 
@@ -868,12 +873,14 @@
 
     function buildDetailCardHTML(loc) {
       const isSudah = loc.status === 'Sudah Supply';
-
-      // Multi-contract view for merged pins (e.g., PLTU Indramayu)
+      // Multi-contract view for merged pins (e.g., PLTU Indramayu, PLTU Barru)
       if (Array.isArray(loc.contracts) && loc.contracts.length > 1) {
         const contractCardsHTML = loc.contracts
           .map((c) => {
             const media = BIOMASS_MEDIA[c.bahanBaku] || BIOMASS_MEDIA['Sawdust'];
+            const subInfo = c.masaBerlaku
+              ? `<span class="text-[10px] font-semibold text-emerald-700">${c.masaBerlaku}</span>`
+              : `<span class="text-[10px] font-semibold text-blue-700">GAR ${c.gar}</span>`;
             return `
               <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-seu-emerald/60 transition-colors">
                 <button
@@ -890,7 +897,7 @@
                   <p class="text-[13.5px] font-extrabold text-seu-dark leading-tight">${c.bahanBaku}</p>
                   <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
                     <span class="text-[11px] font-extrabold text-seu-teal">${c.tonase.toLocaleString('id-ID')} ${c.tonaseUnit}</span>
-                    <span class="text-[10px] font-semibold text-emerald-700">${c.masaBerlaku}</span>
+                    ${subInfo}
                   </div>
                 </div>
               </div>
@@ -912,15 +919,19 @@
 
           <div class="p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-seu-emerald"></span>
-                Sudah Supply - Kontrak
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${
+                isSudah
+                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                  : 'bg-blue-100 text-blue-700 border border-blue-200'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${isSudah ? 'bg-seu-emerald' : 'bg-seu-coral'}"></span>
+                ${isSudah ? 'Sudah Supply - Kontrak' : 'Belum Supply - Tersedia'}
               </span>
               <span class="text-[10px] font-mono text-slate-400">${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}</span>
             </div>
 
             <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-seu-teal">Total Kontrak</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-seu-teal">${isSudah ? 'Total Kontrak' : 'Total Tersedia'}</span>
               <span class="text-xs font-extrabold text-seu-dark">${loc.tonase.toLocaleString('id-ID')} ${loc.tonaseUnit} (${loc.contracts.length} Komoditas)</span>
             </div>
 
