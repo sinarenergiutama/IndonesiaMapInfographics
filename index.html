@@ -498,6 +498,7 @@
   <script>
     const DEFAULT_CENTER = [-2.5, 117.5];
     const DEFAULT_ZOOM = 5;
+    const INDONESIA_BOUNDS = L.latLngBounds([-11.5, 94.0], [6.5, 141.5]);
 
     /**
      * Complete Dataset: 13 Map Pins representing 15 Contracts/Supply points
@@ -778,17 +779,22 @@
     const map = L.map('map', {
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
+      minZoom: 5,
+      maxBounds: INDONESIA_BOUNDS,
+      maxBoundsViscosity: 0.9,
       zoomControl: false
     });
 
+    map.fitBounds(INDONESIA_BOUNDS, { padding: [16, 16] });
+
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    const roadmapLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    const roadmapLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=id&gl=ID&x={x}&y={y}&z={z}', {
       maxZoom: 18,
       attribution: '&copy; Google Maps'
     });
 
-    const satelliteLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+    const satelliteLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&hl=id&gl=ID&x={x}&y={y}&z={z}', {
       maxZoom: 18,
       attribution: '&copy; Google Maps Satelit Hybrid'
     });
