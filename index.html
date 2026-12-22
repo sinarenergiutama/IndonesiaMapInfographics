@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indonesia Map Infographic — PT. Sinar Energi Utama</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            'seu-dark': '#063b2d',
+            'seu-teal': '#0d5c46',
+            'seu-emerald': '#10b981',
+            'seu-coral': '#2563eb',
+            'seu-coral-light': '#60a5fa',
+            'seu-mint': '#ecfdf5'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f4;
+      color: #0f172a;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 440px;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    /* Tooltip Styling */
+    .leaflet-tooltip.seu-tooltip {
+      background: rgba(6, 59, 45, 0.95);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      line-height: 1.35;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    .leaflet-tooltip.seu-tooltip::before {
+      border-top-color: rgba(6, 59, 45, 0.95);
+    }
+
+    /* Pulsing Custom Map Markers */
+    .pulse-marker {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+    }
+    .pulse-marker .ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      animation: markerPulse 2s ease-out infinite;
+    }
+    .pulse-marker .dot {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease;
+    }
+    .pulse-marker:hover .dot,
+    .pulse-marker.active .dot {
+      transform: scale(1.3);
+    }
+    .pulse-marker.sudah .ring {
+      background-color: rgba(16, 185, 129, 0.45);
+    }
+    .pulse-marker.sudah .dot {
+      background-color: #10b981;
+    }
+    .pulse-marker.belum .ring {
+      background-color: rgba(37, 99, 235, 0.45);
+    }
+    .pulse-marker.belum .dot {
+      background-color: #2563eb;
+    }
+
+    @keyframes markerPulse {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    /* Animations */
+    .progress-fill {
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes barGrow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    .mini-bar {
+      transform-origin: bottom;
+      animation: barGrow 0.55s ease-out both;
+    }
+
+    /* Sleek Horizontal Scrollbar */
+    .nice-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .nice-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-[1640px] mx-auto p-3 sm:p-4 lg:p-5">
+    <div class="flex flex-col lg:flex-row gap-4 items-stretch">
+
+      <!-- ===================== LEFT SIDEBAR ===================== -->
+      <aside class="w-full lg:w-[355px] shrink-0 flex flex-col gap-3.5">
+
+        <!-- Brand & Header Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm px-5 py-4">
+          <div class="flex items-center gap-3.5">
+            <!-- Crisp Inline SVG SINERGI Logo -->
+            <div class="w-16 h-16 shrink-0 flex items-center justify-center rounded-2xl bg-white border border-slate-200/90 p-1.5 shadow-[0_2px_8px_rgba(15,23,42,0.06)]">
+              <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo SINERGI">
+                <defs>
+                  <linearGradient id="sinergiTextVertGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#0a8f3d" />
+                    <stop offset="55%" stop-color="#3ab562" />
+                    <stop offset="100%" stop-color="#a6d69d" />
+                  </linearGradient>
+                </defs>
+                <!-- Deep blue main triangle -->
+                <polygon points="60,10 8,86 112,86" fill="#004d8c" />
+                <!-- 4-step diagonal green gradient bars (left) -->
+                <polygon points="50,25 56,33 50,42 44,34" fill="#0d9f48" />
+                <polygon points="44,34 50,42 44,51 38,43" fill="#32b355" />
+                <polygon points="38,43 44,51 38,60 32,52" fill="#63c36e" />
+                <polygon points="32,52 38,60 32,69 26,61" fill="#9cd48d" />
+                <!-- 4-step diagonal yellow-cream gradient bars (right) -->
+                <polygon points="70,25 76,34 70,42 64,33" fill="#f7cc26" />
+                <polygon points="76,34 82,43 76,51 70,42" fill="#f5d471" />
+                <polygon points="82,43 88,52 82,60 76,51" fill="#f7df99" />
+                <polygon points="88,52 94,61 88,69 82,60" fill="#fcebc2" />
+                <!-- Small bright green triangle centered at bottom -->
+                <polygon points="60,64 46,86 74,86" fill="#109f48" />
+                <!-- Vertical green-gradient SINERGI wordmark -->
+                <text x="60" y="108" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="800" letter-spacing="3.5" fill="url(#sinergiTextVertGrad)">SINERGI</text>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#0d7a5f] uppercase leading-tight">
+                PT. SINAR ENERGI UTAMA
+              </p>
+              <h1 class="whitespace-nowrap text-[14.5px] sm:text-[15.5px] font-extrabold text-[#063b2d] tracking-tight mt-0.5 leading-tight">
+                INDONESIA MAP INFOGRAPHIC
+              </h1>
+              <p class="whitespace-nowrap text-[11px] font-medium text-slate-500 mt-1 leading-tight truncate">
+                Distribusi &amp; Ketersediaan Bahan Baku Biomassa
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Card 1: KONTRAK YANG SUDAH DIDAPAT -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+              Kontrak Yang Sudah Didapat
+            </p>
+            <span class="w-2.5 h-2.5 rounded-full bg-seu-emerald shrink-0"></span>
+          </div>
+          <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+            <span class="text-3xl font-extrabold text-seu-dark tracking-tight">178.800</span>
+            <span class="text-xs font-bold text-slate-500">MT</span>
+          </div>
+          <p class="text-[11px] font-semibold text-emerald-700 mt-0.5">
+            5 Kontrak Aktif (Sudah Supply)
+          </p>
+          <div class="mt-3 relative w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+            <div
+              id="kpi-progress-bar"
+              class="progress-fill h-full rounded-full bg-gradient-to-r from-seu-dark via-seu-teal to-seu-emerald flex items-center justify-end pr-2"
+              style="width: 0%;"
+            >
+              <span class="text-[9.5px] font-extrabold text-white tracking-wide">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Card 2: BAHAN BAKU TERSEDIA -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+              Bahan Baku Tersedia
+            </p>
+            <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+              <span class="text-3xl font-extrabold text-seu-dark tracking-tight leading-none">11.025</span>
+              <span class="text-[11px] font-bold text-slate-500">MT / BULAN</span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-red-50 text-red-700 border border-red-200/80">
+              <span class="w-1.5 h-1.5 rounded-full bg-seu-coral"></span>
+              10 Titik Pasok (Belum Supply)
+            </span>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-red-50 border border-red-200/70 flex flex-col items-center justify-center shrink-0">
+            <span class="text-lg font-extrabold text-seu-coral leading-none">10</span>
+            <span class="text-[9px] font-bold uppercase text-red-600 mt-0.5">Titik</span>
+          </div>
+        </div>
+
+        <!-- Filterable Legends Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4 flex-1">
+          <!-- Status Filter -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-600">Status</p>
+              <span id="sidebar-count" class="text-[10px] font-bold text-seu-teal bg-seu-mint px-2 py-0.5 rounded-full border border-emerald-200/70">14 Lokasi</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <button
+                type="button"
+                data-status="all"
+                class="status-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all bg-seu-dark text-white shadow-sm"
+              >
+                <span class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span>
+                  Semua Status
+                </span>
+                <span class="text-[10px] opacity-80">14</span>
+              </button>
+              <button
+                type="button"
+                data-status="Sudah Supply"
+                class="status-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-emerald-50"
+              >
+                <span class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-seu-emerald"></span>
+                  Sudah Supply (Kontrak)
+                </span>
+                <span class="text-[10px] text-slate-500">4</span>
+              </button>
+              <button
+                type="button"
+                data-status="Belum Supply"
+                class="status-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-blue-50"
+              >
+                <span class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-seu-coral"></span>
+                  Belum Supply (Tersedia)
+                </span>
+                <span class="text-[10px] text-slate-500">8</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Komoditas Filter -->
+          <div class="pt-3.5 border-t border-slate-100">
+            <p class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-600 mb-2">Komoditas</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                data-commodity="all"
+                class="commodity-btn col-span-3 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all bg-seu-teal text-white shadow-sm"
+              >
+                Semua Komoditas
+              </button>
+              <button
+                type="button"
+                data-commodity="Sawdust"
+                class="commodity-btn flex items-center gap-1.5 px-2 py-2 rounded-xl text-[10.5px] font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-amber-50"
+              >
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                <span class="truncate">Sawdust</span>
+              </button>
+              <button
+                type="button"
+                data-commodity="Sekam Padi"
+                class="commodity-btn flex items-center gap-1.5 px-2 py-2 rounded-xl text-[10.5px] font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-orange-50"
+              >
+                <span class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
+                <span class="truncate">Sekam Padi</span>
+              </button>
+              <button
+                type="button"
+                data-commodity="Woodchip"
+                class="commodity-btn flex items-center gap-1.5 px-2 py-2 rounded-xl text-[10.5px] font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-emerald-50"
+              >
+                <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                <span class="truncate">Woodchip</span>
+              </button>
+              <button
+                type="button"
+                data-commodity="Cangkang Sawit"
+                class="commodity-btn flex items-center gap-1.5 px-2 py-2 rounded-xl text-[10.5px] font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-stone-100"
+              >
+                <span class="w-2 h-2 rounded-full bg-stone-700 shrink-0"></span>
+                <span class="truncate">Cangkang Sawit</span>
+              </button>
+              <button
+                type="button"
+                data-commodity="Arang Cangkang Sawit"
+                class="commodity-btn flex items-center gap-1.5 px-2 py-2 rounded-xl text-[10.5px] font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-200"
+              >
+                <span class="w-2 h-2 rounded-full bg-slate-900 shrink-0"></span>
+                <span class="truncate">Arang Cangkang</span>
+              </button>
+              <button
+                type="button"
+                data-commodity="Arang & Cacahan Bonggol Jagung"
+                class="commodity-btn flex items-center gap-1.5 px-2 py-2 rounded-xl text-[10.5px] font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-yellow-50"
+              >
+                <span class="w-2 h-2 rounded-full bg-yellow-500 shrink-0"></span>
+                <span class="truncate">Bonggol Jagung</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===================== MAIN MAP AREA & DIRECTORY ===================== -->
+      <main class="flex-1 min-w-0 flex flex-col gap-3.5">
+
+        <!-- Interactive Map Card -->
+        <div class="relative bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col flex-1 min-h-[480px] sm:min-h-[540px]">
+
+          <!-- Map Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-2.5 bg-white border-b border-slate-200/70 z-20">
+            <div class="flex items-center gap-3 text-xs font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-seu-emerald"></span>
+                Sudah Supply
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-seu-coral"></span>
+                Belum Supply
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- Layer Toggle: Roadmap / Satelit Hybrid -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
+                <button
+                  type="button"
+                  id="btn-layer-roadmap"
+                  class="px-3 py-1 rounded-lg text-[11px] font-bold transition-all bg-seu-dark text-white shadow-sm"
+                >
+                  Roadmap
+                </button>
+                <button
+                  type="button"
+                  id="btn-layer-satellite"
+                  class="px-3 py-1 rounded-lg text-[11px] font-bold transition-all text-slate-600 hover:text-seu-dark"
+                >
+                  Satelit Hybrid
+                </button>
+              </div>
+              <!-- Gallery Shortcut Button -->
+              <button
+                type="button"
+                id="btn-scroll-gallery"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 border border-emerald-200/80 text-seu-teal hover:bg-seu-emerald hover:text-white hover:border-seu-emerald transition-colors shadow-sm"
+              >
+                Galeri
+              </button>
+              <!-- Reset View Button -->
+              <button
+                type="button"
+                id="btn-reset-view"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white border border-slate-200 text-slate-700 hover:bg-seu-mint hover:border-seu-emerald hover:text-seu-dark transition-colors shadow-sm"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                Reset View
+              </button>
+            </div>
+          </div>
+
+          <!-- Map Viewport -->
+          <div class="relative flex-1 w-full">
+            <div id="map"></div>
+
+            <!-- Floating Detail Popover Card -->
+            <div
+              id="detail-popover"
+              class="absolute top-3 left-3 sm:top-4 sm:left-4 z-[500] w-[calc(100%-24px)] sm:w-[365px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden transition-all duration-200"
+            >
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Horizontal Quick-Select Directory Strip -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-seu-dark">
+              Daftar Lokasi &amp; PLTU (14 Titik • 15 Kontrak/Pasok)
+            </h2>
+            <span id="filtered-tonase-summary" class="text-[11px] font-bold text-seu-teal bg-seu-mint px-2.5 py-0.5 rounded-full border border-emerald-200/70">
+              Menampilkan 14 lokasi
+            </span>
+          </div>
+          <div id="location-strip" class="flex gap-2.5 overflow-x-auto pb-1.5 nice-scroll">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Commodity Photo Gallery Section -->
+        <section id="commodity-gallery-section" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-seu-dark">
+                Galeri Komoditas Biomassa
+              </h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Klik foto untuk melihat pratinjau lebih besar &amp; deskripsi komoditas.
+              </p>
+            </div>
+            <span class="text-[10.5px] font-bold text-seu-teal bg-seu-mint px-2.5 py-0.5 rounded-full border border-emerald-200/70">
+              8 Komoditas
+            </span>
+          </div>
+          <div id="commodity-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-8 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Biomass Commodity Lightbox / Modal Preview -->
+  <div
+    id="photo-modal"
+    class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="photo-modal-title"
+  >
+    <div class="relative bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-seu-dark text-white px-5 py-3 flex items-center justify-between gap-2">
+        <span id="photo-modal-title" class="text-xs font-extrabold uppercase tracking-wider truncate">Pratinjau Biomassa</span>
+        <button
+          type="button"
+          id="close-photo-modal"
+          class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/25 flex items-center justify-center text-white font-bold text-base transition-colors shrink-0"
+          aria-label="Tutup modal"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="p-5 bg-slate-50">
+        <div class="w-full aspect-square max-h-72 mx-auto rounded-2xl overflow-hidden border border-slate-200 shadow-inner bg-white">
+          <img id="photo-modal-img" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+        <h3 id="photo-modal-name" class="text-base font-extrabold text-seu-dark text-center mt-4"></h3>
+        <p id="photo-modal-desc" class="text-xs text-slate-600 text-center mt-1.5 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const DEFAULT_CENTER = [-2.5, 117.5];
+    const DEFAULT_ZOOM = 5;
+
+    /**
+     * Merged Dataset: 12 Map Pins representing 13 Spreadsheet Rows
+     * Indramayu combines both active contracts (Sawdust & Sekam Padi) under 1 pin.
+     */
+    const LOCATIONS = [
+      // [Sudah Supply - Kontrak Aktif - Total 178.800 MT (5 Kontrak, 4 Titik)]
+      {
+        id: 'indramayu',
+        name: 'PLTU Indramayu',
+        mapsQuery: 'PLTU Indramayu',
+        bahanBaku: 'Sawdust & Sekam Padi',
+        tonase: 45600,
+        tonaseUnit: 'MT',
+        status: 'Sudah Supply',
+        lat: -6.271,
+        lng: 108.000,
+        contracts: [
+          {
+            label: 'Indramayu Zona Ring 1',
+            bahanBaku: 'Sawdust',
+            tonase: 36000,
+            tonaseUnit: 'MT',
+            masaBerlaku: 'Berakhir 8 Agustus 2027'
+          },
+          {
+            label: 'Indramayu',
+            bahanBaku: 'Sekam Padi',
+            tonase: 9600,
+            tonaseUnit: 'MT',
+            masaBerlaku: 'Berakhir 13 Maret 2028'
+          }
+        ]
+      },
+      {
+        id: 'rembang',
+        name: 'PLTU Rembang',
+        mapsQuery: 'PLTU Rembang',
+        bahanBaku: 'Sawdust',
+        tonase: 42000,
+        tonaseUnit: 'MT',
+        masaBerlaku: 'RO s.d. 5 April 2027',
+        status: 'Sudah Supply',
+        lat: -6.663,
+        lng: 111.580
+      },
+      {
+        id: 'adipala-ring-2',
+        name: 'PLTU Adipala (Zona Ring 2)',
+        mapsQuery: 'PLTU Adipala Cilacap',
+        bahanBaku: 'Sawdust',
+        tonase: 48000,
+        tonaseUnit: 'MT',
+        masaBerlaku: 'Berakhir 5 Februari 2028',
+        status: 'Sudah Supply',
+        lat: -7.684,
+        lng: 109.146
+      },
+      {
+        id: 'suralaya',
+        name: 'PLTU Suralaya',
+        mapsQuery: 'PLTU Suralaya Cilegon',
+        bahanBaku: 'Sawdust',
+        tonase: 43200,
+        tonaseUnit: 'MT',
+        masaBerlaku: 'Amandemen s.d. 30 Juni 2027',
+        status: 'Sudah Supply',
+        lat: -5.890,
+        lng: 106.028
+      },
+
+      // [Belum Supply - Bahan Baku Tersedia - Total 9.525 MT/bulan]
+      {
+        id: 'teluk-sirih',
+        name: 'PLTU Teluk Sirih',
+        mapsQuery: 'PLTU Teluk Sirih Padang',
+        bahanBaku: 'Cangkang Sawit',
+        tonase: 3000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Bengkulu',
+        gar: '3.950 kcal',
+        status: 'Belum Supply',
+        lat: -1.119,
+        lng: 100.405
+      },
+      {
+        id: 'tenayan',
+        name: 'PLTU Tenayan',
+        mapsQuery: 'PLTU Tenayan Pekanbaru',
+        bahanBaku: 'Woodchip',
+        tonase: 450,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Riau',
+        gar: '3.009 kcal',
+        status: 'Belum Supply',
+        lat: 0.562,
+        lng: 101.522
+      },
+      {
+        id: 'tembilahan',
+        name: 'PLTU Tembilahan',
+        mapsQuery: 'PLTU Tembilahan Riau',
+        bahanBaku: 'Woodchip',
+        tonase: 75,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Riau',
+        gar: '3.009 kcal',
+        status: 'Belum Supply',
+        lat: -0.320,
+        lng: 103.160
+      },
+      {
+        id: 'sanggau',
+        name: 'PLTU Sanggau',
+        mapsQuery: 'PLTU Sanggau Kalimantan Barat',
+        bahanBaku: 'Cangkang Sawit',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Tintin Boyok',
+        gar: '3.950 kcal',
+        status: 'Belum Supply',
+        lat: 0.123,
+        lng: 110.588
+      },
+      {
+        id: 'sintang',
+        name: 'PLTU Sintang',
+        mapsQuery: 'PLTU Sintang Kalimantan Barat',
+        bahanBaku: 'Cangkang Sawit',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Tintin Boyok',
+        gar: '3.950 kcal',
+        status: 'Belum Supply',
+        lat: 0.075,
+        lng: 111.495
+      },
+      {
+        id: 'barru-lampoko',
+        name: 'PLTU Barru (Lampoko)',
+        mapsQuery: 'PLTU Barru Lampoko',
+        bahanBaku: 'Sawdust',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Lampoko',
+        gar: '3.009 kcal',
+        status: 'Belum Supply',
+        lat: -4.420,
+        lng: 119.620
+      },
+      {
+        id: 'barru-mamuju',
+        name: 'PLTU Barru (Mamuju)',
+        mapsQuery: 'PLTU Barru Lampoko',
+        bahanBaku: 'Cangkang Sawit',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Mamuju',
+        gar: '3.950 kcal',
+        status: 'Belum Supply',
+        lat: -4.445,
+        lng: 119.635
+      },
+      {
+        id: 'tj-awar-awar',
+        name: 'Tj. Awar-Awar',
+        bahanBaku: 'Arang & Cacahan Bonggol Jagung',
+        tonase: 2000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Blora',
+        gar: '3.950 kcal',
+        status: 'Belum Supply',
+        lat: -6.774,
+        lng: 111.985
+      },
+      {
+        id: 'lontar',
+        name: 'PLTU Lontar',
+        bahanBaku: 'Sawdust',
+        tonase: 1000,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Lontar',
+        gar: '3.009 kcal',
+        status: 'Belum Supply',
+        lat: -6.059,
+        lng: 106.458
+      },
+      {
+        id: 'pelabuhan-pulau-baai',
+        name: 'Pelabuhan Pulau Baai (Bengkulu)',
+        bahanBaku: 'Arang Cangkang Sawit',
+        tonase: 500,
+        tonaseUnit: 'MT/bulan',
+        sumber: 'Teluk Sepang, Bengkulu',
+        gar: '6.000 kcal',
+        status: 'Belum Supply',
+        lat: -3.902,
+        lng: 102.301
+      }
+    ];
+
+    /**
+     * High-Resolution Inline SVG Data-URI Biomass Illustrations
+     * Styled to mirror the exact colors and textures of the reference collage.
+     * Guaranteed instant loading with zero broken images or CORS issues.
+     */
+    function toSvgDataUri(svgString) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+    }
+
+    const BIOMASS_MEDIA = {
+      'Cangkang Sawit': {
+        desc: 'Cangkang sawit (Palm Kernel Shell / PKS) berbentuk pecahan tempurung keras berwarna cokelat tua dengan nilai kalor tinggi (±3.950 kcal).',
+        src: 'https://i.postimg.cc/CL5fycDS/image-2026-12-22-165714329.png'
+      },
+      'Wood Pellet': {
+        desc: 'Wood pellet berbentuk silinder padat berwarna cokelat krem muda hasil pemadatan serbuk kayu berkualitas tinggi.',
+        src: toSvgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+          <defs>
+            <linearGradient id="bgWp" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d6b485"/><stop offset="100%" stop-color="#8c6841"/></linearGradient>
+          </defs>
+          <rect width="240" height="240" fill="url(#bgWp)"/>
+          <g stroke="#5c4123" stroke-width="1.5">
+            <rect x="28" y="45" width="70" height="22" rx="10" transform="rotate(-18 63 56)" fill="#c9a270"/>
+            <rect x="115" y="38" width="80" height="22" rx="10" transform="rotate(24 155 49)" fill="#b88f5b"/>
+            <rect x="42" y="95" width="76" height="22" rx="10" transform="rotate(14 80 106)" fill="#d4b07e"/>
+            <rect x="128" y="102" width="72" height="22" rx="10" transform="rotate(-22 164 113)" fill="#a87f4d"/>
+            <rect x="24" y="148" width="82" height="22" rx="10" transform="rotate(-8 65 159)" fill="#bf9662"/>
+            <rect x="120" y="150" width="78" height="22" rx="10" transform="rotate(18 159 161)" fill="#d1ab79"/>
+          </g>
+          <rect x="0" y="196" width="240" height="44" fill="rgba(45,30,15,0.65)"/>
+          <text x="120" y="223" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="800" fill="#fffbeb" letter-spacing="0.5">WOOD PELLET</text>
+        </svg>`)
+      },
+      'Sawdust': {
+        desc: 'Sawdust (serbuk kayu) bertekstur halus berwarna kuning keemasan krem lembut, ideal untuk co-firing PLTU.',
+        src: 'https://i.postimg.cc/yWCqTQCh/image-2026-12-22-165949477.png'
+      },
+      'Sekam Padi': {
+        desc: 'Sekam padi (Rice Husk) merupakan kulit gabah kering berwarna kuning emas kecokelatan dari penggilingan padi.',
+        src: 'https://i.postimg.cc/Hn4zfB7W/image-2026-12-22-165300875.png'
+      },
+      'Woodchip': {
+        desc: 'Woodchip (serpihan kayu) berupa potongan kayu persegi kecil berwarna cokelat muda dengan serat kayu alami.',
+        src: 'https://i.postimg.cc/jdSyxsph/image-2026-12-22-165555621.png'
+      },
+      'Arang & Cacahan Bonggol Jagung': {
+        desc: 'Kombinasi arang dan cacahan bonggol jagung kering bernilai kalor tinggi (±3.950 kcal) untuk co-firing PLTU.',
+        src: 'https://i.postimg.cc/x1b5Qfmw/image-2026-12-22-170746852.png'
+      },
+      'Bonggol Jagung Cacah': {
+        desc: 'Cacahan bonggol jagung kering berwarna krem kekuningan dengan tekstur berongga alami.',
+        src: 'https://i.postimg.cc/ThvwWJk9/image-2026-12-22-171012270.png'
+      },
+      'Arang Bonggol Jagung': {
+        desc: 'Arang bonggol jagung berwarna hitam pekat (biochar berpori) dengan nilai kalor tinggi.',
+        src: 'https://i.postimg.cc/65KGHCLV/image-2026-12-22-171144096.png'
+      },
+      'Arang Cangkang Sawit': {
+        desc: 'Arang cangkang sawit (PKS Charcoal) berwarna hitam dengan nilai kalor sangat tinggi (±6.000 kcal) dari Pelabuhan Pulau Baai, Teluk Sepang, Bengkulu.',
+        src: 'https://i.postimg.cc/FshwhnVb/image-2026-12-22-174134593.png'
+      }
+    };
+
+    const state = {
+      statusFilter: 'all',
+      commodityFilter: 'all',
+      selectedId: 'teluk-sirih',
+      popoverOpen: true,
+      activeLayer: 'roadmap'
+    };
+
+    // Initialize Leaflet Map with Google Maps Tiles
+    const map = L.map('map', {
+      center: DEFAULT_CENTER,
+      zoom: DEFAULT_ZOOM,
+      zoomControl: false
+    });
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    const roadmapLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      maxZoom: 18,
+      attribution: '&copy; Google Maps'
+    });
+
+    const satelliteLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      maxZoom: 18,
+      attribution: '&copy; Google Maps Satelit Hybrid'
+    });
+
+    roadmapLayer.addTo(map);
+
+    const markersLayer = L.layerGroup().addTo(map);
+    const markerRefs = {};
+
+    function getFilteredLocations() {
+      return LOCATIONS.filter((loc) => {
+        const statusOk = state.statusFilter === 'all' || loc.status === state.statusFilter;
+        const commOk =
+          state.commodityFilter === 'all' ||
+          loc.bahanBaku === state.commodityFilter ||
+          (Array.isArray(loc.contracts) && loc.contracts.some((c) => c.bahanBaku === state.commodityFilter));
+        return statusOk && commOk;
+      });
+    }
+
+    function openPhotoModal(bahanBaku) {
+      const media =
+        BIOMASS_MEDIA[bahanBaku] ||
+        (bahanBaku === 'Arang & Cacahan Bonggol Jagung' ? BIOMASS_MEDIA['Arang Jagung'] : BIOMASS_MEDIA['Sawdust']);
+      document.getElementById('photo-modal-title').textContent = `Pratinjau Biomassa`;
+      document.getElementById('photo-modal-img').src = media.src;
+      document.getElementById('photo-modal-img').alt = bahanBaku;
+      document.getElementById('photo-modal-name').textContent = bahanBaku;
+      document.getElementById('photo-modal-desc').textContent = media.desc;
+      const modal = document.getElementById('photo-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      const modal = document.getElementById('photo-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderMarkers(filtered) {
+      markersLayer.clearLayers();
+      Object.keys(markerRefs).forEach((k) => delete markerRefs[k]);
+
+      filtered.forEach((loc) => {
+        const isSudah = loc.status === 'Sudah Supply';
+        const isSelected = state.popoverOpen && state.selectedId === loc.id;
+        const icon = L.divIcon({
+          className: '',
+          html: `
+            <div class="pulse-marker ${isSudah ? 'sudah' : 'belum'} ${isSelected ? 'active' : ''}">
+              <span class="ring"></span>
+              <span class="dot"></span>
+            </div>
+          `,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+
+        const marker = L.marker([loc.lat, loc.lng], { icon });
+        marker.bindTooltip(
+          `<strong>${loc.name}</strong><br/><span style="color:#6ee7b7;">${loc.tonase.toLocaleString('id-ID')} ${loc.tonaseUnit}</span>`,
+          {
+            direction: 'top',
+            offset: [0, -10],
+            className: 'seu-tooltip',
+            opacity: 1
+          }
+        );
+
+        marker.on('click', () => {
+          state.selectedId = loc.id;
+          state.popoverOpen = true;
+          map.flyTo([loc.lat, loc.lng], Math.max(map.getZoom(), 6), { duration: 0.7 });
+          updateUI();
+        });
+
+        marker.addTo(markersLayer);
+        markerRefs[loc.id] = marker;
+      });
+    }
+
+    function buildDetailCardHTML(loc) {
+      const isSudah = loc.status === 'Sudah Supply';
+
+      // Multi-contract view for merged pins (e.g., PLTU Indramayu)
+      if (Array.isArray(loc.contracts) && loc.contracts.length > 1) {
+        const contractCardsHTML = loc.contracts
+          .map((c) => {
+            const media = BIOMASS_MEDIA[c.bahanBaku] || BIOMASS_MEDIA['Sawdust'];
+            return `
+              <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-seu-emerald/60 transition-colors">
+                <button
+                  type="button"
+                  class="biomass-thumb-btn relative w-16 h-16 rounded-xl overflow-hidden border border-slate-200 shadow-sm shrink-0 group focus:outline-none focus:ring-2 focus:ring-seu-emerald"
+                  data-commodity="${c.bahanBaku}"
+                  title="Klik untuk memperbesar ${c.bahanBaku}"
+                >
+                  <img src="${media.src}" alt="${c.bahanBaku}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
+                  <span class="absolute bottom-0 inset-x-0 bg-slate-900/60 text-[8.5px] font-bold text-white text-center py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">Perbesar</span>
+                </button>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 truncate">${c.label}</p>
+                  <p class="text-[13.5px] font-extrabold text-seu-dark leading-tight">${c.bahanBaku}</p>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+                    <span class="text-[11px] font-extrabold text-seu-teal">${c.tonase.toLocaleString('id-ID')} ${c.tonaseUnit}</span>
+                    <span class="text-[10px] font-semibold text-emerald-700">${c.masaBerlaku}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="bg-seu-dark text-white px-4 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider truncate">${loc.name}</span>
+            <button
+              type="button"
+              class="close-popover-btn w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-sm transition-colors shrink-0"
+              aria-label="Tutup detail lokasi"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-seu-emerald"></span>
+                Sudah Supply - Kontrak
+              </span>
+              <span class="text-[10px] font-mono text-slate-400">${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}</span>
+            </div>
+
+            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-seu-teal">Total Kontrak</span>
+              <span class="text-xs font-extrabold text-seu-dark">${loc.tonase.toLocaleString('id-ID')} ${loc.tonaseUnit} (${loc.contracts.length} Komoditas)</span>
+            </div>
+
+            <div class="space-y-2">
+              ${contractCardsHTML}
+            </div>
+
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.mapsQuery || loc.name)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-seu-dark hover:bg-seu-teal text-white text-xs font-bold shadow-sm transition-colors"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              Buka PLTU di Google Maps
+            </a>
+          </div>
+        `;
+      }
+
+      const media =
+        BIOMASS_MEDIA[loc.bahanBaku] ||
+        (loc.bahanBaku === 'Arang & Cacahan Bonggol Jagung' ? BIOMASS_MEDIA['Arang Jagung'] : BIOMASS_MEDIA['Sawdust']);
+
+      const bottomMetrics = isSudah
+        ? `
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+            <div class="bg-emerald-50/70 rounded-xl px-3 py-2 border border-emerald-200/70">
+              <p class="text-[9.5px] font-bold uppercase tracking-wider text-seu-teal">Tonase Kontrak</p>
+              <p class="text-xs font-extrabold text-seu-dark mt-0.5">${loc.tonase.toLocaleString('id-ID')} MT</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+              <p class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Status Kontrak</p>
+              <p class="text-[11px] font-extrabold text-slate-800 mt-0.5 leading-snug">${loc.masaBerlaku}</p>
+            </div>
+          </div>
+        `
+        : `
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+            <div class="bg-emerald-50/70 rounded-xl px-3 py-2 border border-emerald-200/70">
+              <p class="text-[9.5px] font-bold uppercase tracking-wider text-seu-teal">Tonase</p>
+              <p class="text-xs font-extrabold text-seu-dark mt-0.5">${loc.tonase.toLocaleString('id-ID')} MT/bulan</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+              <p class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">GAR</p>
+              <p class="text-xs font-extrabold text-slate-800 mt-0.5">${loc.gar}</p>
+            </div>
+          </div>
+        `;
+
+      return `
+        <div class="bg-seu-dark text-white px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider truncate">${loc.name}</span>
+          <button
+            type="button"
+            class="close-popover-btn w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-sm transition-colors shrink-0"
+            aria-label="Tutup detail lokasi"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${
+              isSudah
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : 'bg-blue-100 text-blue-700 border border-blue-200'
+            }">
+              <span class="w-1.5 h-1.5 rounded-full ${isSudah ? 'bg-seu-emerald' : 'bg-seu-coral'}"></span>
+              ${isSudah ? 'Sudah Supply - Kontrak' : 'Belum Supply - Tersedia'}
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}</span>
+          </div>
+
+          <!-- Prominent Commodity Photo & Info (Mini Bar Chart Removed) -->
+          <div class="flex items-center gap-3.5 min-w-0">
+            <button
+              type="button"
+              class="biomass-thumb-btn relative w-[88px] h-[88px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm shrink-0 group focus:outline-none focus:ring-2 focus:ring-seu-emerald"
+              data-commodity="${loc.bahanBaku}"
+              title="Klik untuk memperbesar ${loc.bahanBaku}"
+            >
+              <img src="${media.src}" alt="${loc.bahanBaku}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
+              <span class="absolute bottom-0 inset-x-0 bg-slate-900/60 text-[9px] font-bold text-white text-center py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">Perbesar</span>
+            </button>
+            <div class="min-w-0 flex-1">
+              <p class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Komoditas</p>
+              <p class="text-[15px] font-extrabold text-slate-800 leading-snug">${loc.bahanBaku}</p>
+              <p class="text-[11.5px] mt-1 text-slate-500">
+                ${isSudah
+                  ? `<span class="text-emerald-700 font-semibold">${loc.masaBerlaku}</span>`
+                  : `Sumber: <strong class="text-slate-700">${loc.sumber}</strong>`}
+              </p>
+            </div>
+          </div>
+
+          ${bottomMetrics}
+
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.mapsQuery || loc.name)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-seu-dark hover:bg-seu-teal text-white text-xs font-bold shadow-sm transition-colors"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Buka PLTU di Google Maps
+          </a>
+        </div>
+      `;
+    }
+
+    function updatePopover() {
+      const popover = document.getElementById('detail-popover');
+      if (!state.popoverOpen || !state.selectedId) {
+        popover.classList.add('hidden');
+        return;
+      }
+      const loc = LOCATIONS.find((l) => l.id === state.selectedId);
+      if (!loc) {
+        popover.classList.add('hidden');
+        return;
+      }
+      popover.innerHTML = buildDetailCardHTML(loc);
+      popover.classList.remove('hidden');
+
+      popover.querySelector('.close-popover-btn').addEventListener('click', () => {
+        state.popoverOpen = false;
+        updateUI();
+      });
+
+      popover.querySelectorAll('.biomass-thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPhotoModal(e.currentTarget.getAttribute('data-commodity'));
+        });
+      });
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.status-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-status') === state.statusFilter;
+        btn.className = active
+          ? 'status-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all bg-seu-dark text-white shadow-sm'
+          : 'status-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-emerald-50';
+      });
+
+      document.querySelectorAll('.commodity-btn').forEach((btn) => {
+        const val = btn.getAttribute('data-commodity');
+        const active = val === state.commodityFilter;
+        const isFull = val === 'all';
+        const spanClass = isFull ? 'col-span-3 justify-center px-3 text-xs' : 'px-2 text-[10.5px]';
+        btn.className = active
+          ? `commodity-btn ${spanClass} flex items-center gap-1.5 py-2 rounded-xl font-bold transition-all bg-seu-teal text-white shadow-sm`
+          : `commodity-btn ${spanClass} flex items-center gap-1.5 py-2 rounded-xl font-bold transition-all bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100`;
+      });
+    }
+
+    function renderStrip(filtered) {
+      const strip = document.getElementById('location-strip');
+      const summary = document.getElementById('filtered-tonase-summary');
+      const sidebarCount = document.getElementById('sidebar-count');
+
+      if (sidebarCount) {
+        sidebarCount.textContent = `${filtered.length} Lokasi`;
+      }
+      if (summary) {
+        summary.textContent = `Menampilkan ${filtered.length} lokasi`;
+      }
+      if (!strip) return;
+
+      if (!filtered.length) {
+        strip.innerHTML = `
+          <div class="w-full py-4 text-center text-xs font-semibold text-slate-500">
+            Tidak ada lokasi yang sesuai dengan filter yang dipilih.
+          </div>
+        `;
+        return;
+      }
+
+      strip.innerHTML = filtered
+        .map((loc) => {
+          const isSudah = loc.status === 'Sudah Supply';
+          const isSelected = state.popoverOpen && state.selectedId === loc.id;
+          return `
+            <button
+              type="button"
+              data-id="${loc.id}"
+              class="strip-card shrink-0 w-[210px] text-left p-3 rounded-2xl border transition-all ${
+                isSelected
+                  ? 'bg-seu-mint border-seu-emerald ring-2 ring-seu-emerald/30 shadow-sm'
+                  : 'bg-slate-50 border-slate-200/80 hover:bg-white hover:border-seu-teal/50 hover:shadow-sm'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-seu-dark truncate">${loc.name}</span>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isSudah ? 'bg-seu-emerald' : 'bg-seu-coral'}"></span>
+              </div>
+              <p class="text-[10.5px] font-semibold text-slate-500 truncate mt-0.5">${loc.bahanBaku}</p>
+              <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/60">
+                <span class="text-[11px] font-extrabold text-seu-teal">${loc.tonase.toLocaleString('id-ID')} ${loc.tonaseUnit}</span>
+                <span class="text-[9.5px] font-bold uppercase ${isSudah ? 'text-emerald-700' : 'text-blue-600'}">
+                  ${isSudah ? 'Kontrak' : 'Tersedia'}
+                </span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      strip.querySelectorAll('.strip-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-id');
+          const loc = LOCATIONS.find((l) => l.id === id);
+          if (!loc) return;
+          state.selectedId = loc.id;
+          state.popoverOpen = true;
+          map.flyTo([loc.lat, loc.lng], Math.max(map.getZoom(), 6), { duration: 0.7 });
+          updateUI();
+        });
+      });
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('commodity-gallery-grid');
+      if (!grid) return;
+
+      const galleryKeys = [
+        'Cangkang Sawit',
+        'Arang Cangkang Sawit',
+        'Woodchip',
+        'Sawdust',
+        'Sekam Padi',
+        'Arang & Cacahan Bonggol Jagung',
+        'Arang Bonggol Jagung',
+        'Bonggol Jagung Cacah'
+      ];
+
+      grid.innerHTML = galleryKeys
+        .map((key) => {
+          const media = BIOMASS_MEDIA[key];
+          if (!media) return '';
+          return `
+            <button
+              type="button"
+              data-commodity="${key}"
+              class="gallery-card group text-left rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 hover:border-seu-emerald hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-seu-emerald"
+            >
+              <div class="relative aspect-square w-full overflow-hidden bg-white">
+                <img
+                  src="${media.src}"
+                  alt="${key}"
+                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-2">
+                  <span class="text-[9.5px] font-bold text-white tracking-wide">Lihat Detail</span>
+                </div>
+              </div>
+              <div class="p-2.5">
+                <p class="text-[11px] font-extrabold text-seu-dark leading-tight line-clamp-2">${key}</p>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.gallery-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          openPhotoModal(card.getAttribute('data-commodity'));
+        });
+      });
+    }
+
+    function updateUI() {
+      const filtered = getFilteredLocations();
+      if (state.popoverOpen && !filtered.some((l) => l.id === state.selectedId)) {
+        state.selectedId = filtered.length ? filtered[0].id : null;
+      }
+      renderMarkers(filtered);
+      updatePopover();
+      renderStrip(filtered);
+      updateFilterButtons();
+    }
+
+    // Filter Event Listeners
+    document.querySelectorAll('.status-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.statusFilter = btn.getAttribute('data-status');
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('.commodity-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.commodityFilter = btn.getAttribute('data-commodity');
+        updateUI();
+      });
+    });
+
+    // Map Layer Switcher
+    const btnRoadmap = document.getElementById('btn-layer-roadmap');
+    const btnSatellite = document.getElementById('btn-layer-satellite');
+
+    btnRoadmap.addEventListener('click', () => {
+      if (state.activeLayer === 'roadmap') return;
+      map.removeLayer(satelliteLayer);
+      roadmapLayer.addTo(map);
+      state.activeLayer = 'roadmap';
+      btnRoadmap.className = 'px-3 py-1 rounded-lg text-[11px] font-bold transition-all bg-seu-dark text-white shadow-sm';
+      btnSatellite.className = 'px-3 py-1 rounded-lg text-[11px] font-bold transition-all text-slate-600 hover:text-seu-dark';
+    });
+
+    btnSatellite.addEventListener('click', () => {
+      if (state.activeLayer === 'satellite') return;
+      map.removeLayer(roadmapLayer);
+      satelliteLayer.addTo(map);
+      state.activeLayer = 'satellite';
+      btnSatellite.className = 'px-3 py-1 rounded-lg text-[11px] font-bold transition-all bg-seu-dark text-white shadow-sm';
+      btnRoadmap.className = 'px-3 py-1 rounded-lg text-[11px] font-bold transition-all text-slate-600 hover:text-seu-dark';
+    });
+
+    document.getElementById('btn-reset-view').addEventListener('click', () => {
+      map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 0.7 });
+    });
+
+    const btnScrollGallery = document.getElementById('btn-scroll-gallery');
+    if (btnScrollGallery) {
+      btnScrollGallery.addEventListener('click', () => {
+        document.getElementById('commodity-gallery-section')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    document.getElementById('close-photo-modal').addEventListener('click', closePhotoModal);
+    document.getElementById('photo-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'photo-modal') closePhotoModal();
+    });
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', () => {
+      updateUI();
+      renderGallery();
+      setTimeout(() => {
+        document.getElementById('kpi-progress-bar').style.width = '100%';
+      }, 150);
+    });
+  </script>
+</body>
+</html>
